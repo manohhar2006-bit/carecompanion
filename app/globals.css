@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.app-dark, .app-dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  /* Premium Healthcare Dark Mode Tokens */
+  --dark-bg-primary: #0B1220;      /* Main background */
+  --dark-bg-surface: #0F172A;      /* Main content surface */
+  --dark-card-primary: #111C2E;    /* Primary card */
+  --dark-card-secondary: #1E293B;  /* Secondary card */
+  --dark-card-nested: #253449;     /* Nested card */
+  --dark-border: #334155;          /* Card & panel borders */
+  --dark-border-subtle: #263548;   /* Subtle navigation & divider borders */
+
+  /* Text Tokens */
+  --dark-text-primary: #FFFFFF;    /* Main headings, card headings, medicine names, numbers */
+  --dark-text-body: #E2E8F0;       /* Body text & navigation text */
+  --dark-text-secondary: #CBD5E1;  /* Supporting descriptions */
+  --dark-text-muted: #94A3B8;      /* Secondary labels & placeholders */
+
+  /* Teal Brand Accents */
+  --teal-primary: #14B8A6;         /* Primary teal: active nav, buttons */
+  --teal-secondary: #0D9488;       /* Secondary teal */
+  --teal-highlight: #2DD4BF;       /* Bright highlight */
+}
+
+.app-dark {
+  --background: #0B1220;
+  --foreground: #E2E8F0;
+  --dark-bg-primary: #0B1220;
+  --dark-bg-surface: #0F172A;
+  --dark-card-primary: #111C2E;
+  --dark-card-secondary: #1E293B;
+  --dark-card-nested: #253449;
+  --dark-border: #334155;
+  --dark-border-subtle: #263548;
+  --dark-text-primary: #FFFFFF;
+  --dark-text-body: #E2E8F0;
+  --dark-text-secondary: #CBD5E1;
+  --dark-text-muted: #94A3B8;
+
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-dark-bg-primary: var(--dark-bg-primary);
+  --color-dark-bg-surface: var(--dark-bg-surface);
+  --color-dark-bg-secondary: var(--dark-bg-surface);
+  --color-dark-card-primary: var(--dark-card-primary);
+  --color-dark-card-secondary: var(--dark-card-secondary);
+  --color-dark-card-nested: var(--dark-card-nested);
+  --color-dark-bg-card: var(--dark-card-primary);
+  --color-dark-bg-elevated: var(--dark-card-nested);
+
+  --color-dark-border: var(--dark-border);
+  --color-dark-border-subtle: var(--dark-border-subtle);
+
+  --color-dark-text-primary: var(--dark-text-primary);
+  --color-dark-text-body: var(--dark-text-body);
+  --color-dark-text-secondary: var(--dark-text-secondary);
+  --color-dark-text-muted: var(--dark-text-muted);
+
+  --color-teal-primary: var(--teal-primary);
+  --color-teal-secondary: var(--teal-secondary);
+  --color-teal-highlight: var(--teal-highlight);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Base style overrides for form inputs in internal dark mode */
+.app-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app-dark select,
+.app-dark textarea {
+  background-color: var(--dark-card-primary);
+  color: var(--dark-text-primary);
+  border-color: var(--dark-border);
+}
+
+.app-dark input::placeholder,
+.app-dark textarea::placeholder {
+  color: var(--dark-text-muted);
+}
+
+.app-dark select option {
+  background-color: var(--dark-card-primary);
+  color: var(--dark-text-primary);
+}
+
+/* Printable clinical document container: must remain pristine white paper with dark text */
+.report-paper-preview {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Hands-Free Voice Waveform Dynamic Animations */
+@keyframes cc-waveform-1 {
+  0%, 100% { height: 6px; }
+  50% { height: 22px; }
+}
+@keyframes cc-waveform-2 {
+  0%, 100% { height: 10px; }
+  50% { height: 28px; }
+}
+@keyframes cc-waveform-3 {
+  0%, 100% { height: 8px; }
+  50% { height: 20px; }
+}
+@keyframes cc-waveform-4 {
+  0%, 100% { height: 12px; }
+  50% { height: 26px; }
+}
+@keyframes cc-waveform-5 {
+  0%, 100% { height: 8px; }
+  50% { height: 24px; }
+}
+@keyframes cc-waveform-6 {
+  0%, 100% { height: 5px; }
+  50% { height: 16px; }
+}
+
+@keyframes cc-waveform-fallback {
+  0%, 100% { height: 4px; opacity: 0.45; }
+  50% { height: 9px; opacity: 0.85; }
+}
+
+.cc-wave-bar {
+  transform-origin: bottom center;
+}
+
+.cc-wave-bar-1 { animation: cc-waveform-1 0.75s ease-in-out infinite 0.0s; }
+.cc-wave-bar-2 { animation: cc-waveform-2 0.65s ease-in-out infinite 0.12s; }
+.cc-wave-bar-3 { animation: cc-waveform-3 0.8s ease-in-out infinite 0.24s; }
+.cc-wave-bar-4 { animation: cc-waveform-4 0.7s ease-in-out infinite 0.15s; }
+.cc-wave-bar-5 { animation: cc-waveform-5 0.85s ease-in-out infinite 0.08s; }
+.cc-wave-bar-6 { animation: cc-waveform-6 0.6s ease-in-out infinite 0.28s; }
+
+.cc-wave-bar-fallback-1 { animation: cc-waveform-fallback 1.4s ease-in-out infinite 0.0s; }
+.cc-wave-bar-fallback-2 { animation: cc-waveform-fallback 1.4s ease-in-out infinite 0.15s; }
+.cc-wave-bar-fallback-3 { animation: cc-waveform-fallback 1.4s ease-in-out infinite 0.3s; }
+.cc-wave-bar-fallback-4 { animation: cc-waveform-fallback 1.4s ease-in-out infinite 0.45s; }
+.cc-wave-bar-fallback-5 { animation: cc-waveform-fallback 1.4s ease-in-out infinite 0.6s; }
+.cc-wave-bar-fallback-6 { animation: cc-waveform-fallback 1.4s ease-in-out infinite 0.75s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-wave-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
