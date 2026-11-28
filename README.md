@@ -1,28 +1,45 @@
 # CareCompanion AI
 
-**AI-powered elder care and medication management — from prescription photo to voice reminder to caregiver alert.**
+**AI-powered elder care and medication management — from prescription photo to voice reminder to caregiver awareness.**
 
-CareCompanion AI helps elderly patients and their remote family members stay on top of complex medicine schedules. A caregiver or patient photographs a doctor's prescription, the system extracts every medicine with its dosage, frequency, and timing using Gemini Vision AI, schedules personalized voice reminders, and keeps the caregiver informed through a live monitoring dashboard — all without the patient needing to type anything.
+CareCompanion AI is a voice-first medication management prototype designed to help elderly patients and their family caregivers manage recurring medication schedules.
+
+Patients or caregivers can upload a prescription image, review the medicines extracted using Gemini Vision AI, create medication schedules, and receive personalized voice reminders. Patients can acknowledge or snooze reminders using on-screen controls or supported voice input. Caregivers can view medication adherence and in-app alerts through the caregiver dashboard on the same device.
+
+The goal is to reduce the effort involved in remembering medicines, recording doses, and preparing information for doctor visits.
 
 ---
 
 ## Live Demo
 
-🌐 [https://carecompanion-ai.vercel.app](https://carecompanion-ai.vercel.app)
+🌐 [CareCompanion AI](https://carecompanion-ai.vercel.app)
+
+**GitHub Repository:**  
+https://github.com/manohhar2006-bit/carecompanion
 
 ---
 
 ## Key Features
 
-- **AI Prescription Scanner** — Upload a photo of any handwritten or printed prescription. Gemini 2.5 Flash extracts medicine name, dosage, frequency, time of day, duration, and instructions as structured data.
-- **Voice Reminder Engine** — At the scheduled time, the app speaks a friendly, personalized reminder aloud using the browser's Speech Synthesis API. Supports English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Spanish, and French.
-- **Missed Dose Escalation** — If a dose goes unacknowledged, the system automatically raises a caregiver alert on the dashboard.
-- **Caregiver Dashboard** — Remote family members can monitor adherence percentage, taken/missed doses, and intake logs in real time.
-- **Doctor Consultation Summarizer** — Records live doctor conversations using the browser's Speech Recognition API and sends the transcript to Gemini, which extracts diagnosis, instructions, medicines mentioned, risk level, and follow-up date as structured JSON.
-- **AI Health Insights** — Analyzes adherence patterns and symptom logs to flag concerning trends and recommend a doctor visit when needed.
-- **Pre-Visit Doctor Report** — Compiles the patient's adherence history and symptom logs into a one-page summary a doctor can review at the next appointment.
-- **Multi-Patient Support** — Manage multiple patient profiles from a single caregiver account.
-- **Light / Dark Mode** — Full theme system with persistent user preference.
+- **AI Prescription Scanner** — Upload a prescription image. Gemini 2.5 Flash Vision extracts available medicine details, including medicine name, dosage, frequency, timing, duration, and instructions. Users can review and edit extracted details before saving them.
+
+- **Voice Reminder Engine** — The application speaks personalized medication reminders at scheduled times using the browser's Web Speech Synthesis API. Configured language mappings include English, Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Bengali, Spanish, and French. Available voices and pronunciation depend on the browser and operating system.
+
+- **Hands-Free Voice Acknowledgement** — Patients can respond to a reminder using their microphone. The application captures audio and, when a Groq API key is configured, sends it to Groq Whisper (`whisper-large-v3`) for transcription. Browser Speech Recognition is used as a fallback where supported. Manual Taken and Snooze controls remain available.
+
+- **Missed Dose Escalation** — Unacknowledged reminders can progress through reminder attempts and generate an in-app caregiver alert.
+
+- **Caregiver Dashboard** — Displays medication adherence information, taken and missed doses, intake history, and in-app alerts. In the current MVP, patient and caregiver views use the same browser's locally stored data; remote caregiver access and cross-device synchronization are not implemented.
+
+- **Doctor Consultation Summarizer** — Uses the browser's Speech Recognition API to transcribe a consultation where supported. Users can review the transcript and submit it to Gemini for a structured summary containing diagnosis, instructions, medicines mentioned, risk information, and follow-up details.
+
+- **AI Health Insights** — Analyzes available medication adherence information and symptom logs to identify patterns and provide informational guidance. It is not a medical diagnosis or a substitute for professional medical advice.
+
+- **Pre-Visit Doctor Report** — Compiles available medication adherence history and symptom logs into a printable report for discussion during a doctor appointment. The report's narrative is template-based.
+
+- **Multiple Patient Profiles** — Supports managing multiple demo patient profiles within the application on the same browser.
+
+- **Light / Dark Mode** — Theme system with persistent user preference.
 
 ---
 
@@ -30,14 +47,19 @@ CareCompanion AI helps elderly patients and their remote family members stay on 
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16 (App Router), React, TypeScript, Tailwind CSS |
-| Backend | Next.js API Routes (serverless — API keys never exposed to browser) |
-| AI / Vision | Google Gemini 2.5 Flash (gemini-2.5-flash) |
-| Speech-to-Text | Groq Whisper (whisper-large-v3) via `/api/transcribe-voice` + Web Speech fallback |
+| Frontend | Next.js 16.2.9, React 19, TypeScript 5 |
+| Styling | Tailwind CSS v4 |
+| Backend | Next.js App Router API Routes |
+| AI / Vision | Google Gemini 2.5 Flash |
+| Speech-to-Text | Groq Whisper Large v3 |
+| Speech Fallback | Browser Web Speech Recognition API |
 | Voice Output | Browser Web Speech Synthesis API |
-| Audio Capture | Browser MediaDevices API, MediaRecorder, AudioContext AnalyserNode |
-| Persistence | Browser localStorage (MVP stage) |
-| Deployment | Vercel |
+| Audio Capture | MediaDevices API, MediaRecorder, AudioContext |
+| State Management | React Context |
+| Persistence | Browser localStorage (MVP) |
+| Containerization | Docker, Docker Compose |
+| Runtime | Node.js 20 Alpine |
+| Deployment | Vercel (demo deployment) |
 
 ---
 
@@ -45,146 +67,279 @@ CareCompanion AI helps elderly patients and their remote family members stay on 
 
 ![CareCompanion AI — System Architecture](architecture_diagram.png)
 
-The system is built around serverless Next.js API routes, keeping all API keys secure on the server:
+The application uses Next.js API routes to keep third-party API keys on the server rather than exposing them in browser code.
 
-- `/api/transcribe-voice` — receives real microphone audio Blob (multipart/form-data), calls Groq Whisper (`whisper-large-v3`), returns transcribed text for safety-evaluated medicine confirmation
-- `/api/parse-prescription` — receives prescription image, calls Gemini Vision, returns structured medicine list
-- `/api/summarize-consultation` — receives live consultation transcript, calls Gemini, returns structured clinical summary
-- `/api/health-insights` — receives adherence + symptom logs, calls Gemini, returns risk level and recommendation
+### API Routes
 
-All routes run server-side so neither `GROQ_API_KEY` nor `GEMINI_API_KEY` is ever exposed to the client browser. Structured JSON output flows into React Context state, which drives the reminder engine, caregiver dashboard, and doctor report.
+| Endpoint | Responsibility |
+|---|---|
+| `/api/parse-prescription` | Receives a prescription image and requests structured medicine extraction from Gemini Vision. |
+| `/api/transcribe-voice` | Receives microphone audio and requests transcription from Groq Whisper. |
+| `/api/summarize-consultation` | Sends a reviewed consultation transcript to Gemini for structured summarization. |
+| `/api/health-insights` | Sends available adherence and symptom information to Gemini for pattern analysis. |
+
+Structured results are passed into the application's React Context state. That state drives medication schedules, reminder behavior, caregiver views, and the printable doctor report.
+
+API keys are read by server-side routes. They should be configured as environment variables and must never be committed to GitHub.
 
 ---
 
 ## Run with Docker Compose
 
-The easiest, one-command way to run CareCompanion AI is with Docker Compose. **No API key or `.env` file is required to start and test the application.**
+Docker Compose provides a one-command way to build and run CareCompanion AI.
+
+**No `.env` file or API keys are required to launch the core application.** AI features that depend on external providers require their corresponding API keys.
 
 ### Prerequisites
-- Docker Engine / Docker Desktop (v20.10+ recommended)
-- Docker Compose v2+ (uses `docker-compose.yml`)
 
-### 1. Launch with One-Command Startup
-Run the following command from the project root directory:
+- Docker Desktop or Docker Engine
+- Docker Compose v2 or later
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/manohhar2006-bit/carecompanion.git
+cd carecompanion
+```
+
+### 2. Start the application
+
+Run this command from the project root:
 
 ```bash
 docker compose up --build
 ```
 
-Docker will build the multi-stage production image using Node.js 20 Alpine and Next.js standalone output, then launch the container exposing port 3000.
+Docker Compose uses `docker-compose.yml` to build the multi-stage production image and start the application.
 
-### 2. Access the Application
-Once the container starts, open your browser and navigate to:
+The Docker configuration:
 
-👉 **[http://localhost:3000](http://localhost:3000)**
+- Uses Node.js 20 Alpine.
+- Installs dependencies with `npm ci`.
+- Builds the Next.js application using Webpack in the Docker build environment.
+- Uses Next.js standalone output for the production runtime.
+- Runs the application as a non-root user.
+- Maps host port `3000` to container port `3000`.
+- Listens on `0.0.0.0:3000` inside the container.
+- Allows Gemini and Groq API keys to be omitted at startup.
 
-### Zero-Key Startup Guarantee
-CareCompanion AI starts cleanly out of the box **without any `.env` file or API keys**:
-- **Fully Functional Without Keys**: Interactive dashboard, patient profiles (Mr. Ramesh, Mrs. Kamla), manual medicine scheduling and editing, active reminders, browser speech synthesis (Web Speech TTS in 9 languages), snooze/taken workflows, caregiver adherence tracking, symptom diaries, and pre-visit doctor reports.
-- **Graceful Degradation for AI Features**: When `GEMINI_API_KEY` or `GROQ_API_KEY` is not provided, the application never crashes. Missing keys return clean HTTP 503 status codes (`GEMINI_API_KEY_MISSING` and `GROQ_API_KEY_MISSING`) with explicit user-facing guidance. The reminder popup falls back cleanly to browser SpeechRecognition where available, and all touch buttons remain 100% operational. No fake AI transcripts or synthetic hallucinations are generated.
+### 3. Open the application
 
-### (Optional) Configuring API Keys
-API keys are completely optional for startup and can be added later whenever you wish to enable live AI features (prescription OCR, consultation summarizer, health insights, or Groq Whisper speech-to-text):
+Once the container is running, visit:
 
-Create a local `.env` file based on `.env.example`:
-```bash
-cp .env.example .env
-```
-Edit `.env` with your real keys:
-```env
-GEMINI_API_KEY=your_actual_gemini_api_key
-GROQ_API_KEY=your_actual_groq_api_key
-```
-Then start the container:
-```bash
-docker compose up --build
-```
+**http://localhost:3000**
 
-To stop the container:
+### Docker Verification
+
+The following checks have been performed in the development environment:
+
+| Check | Result |
+|---|---|
+| `docker compose config --quiet` | Passed |
+| `docker compose build` | Passed |
+| `docker compose up -d` | Passed |
+| Container status using `docker compose ps` | Running |
+| Port mapping `3000:3000` | Confirmed |
+| Homepage HTTP response | 200 OK |
+| Next.js production server startup | Ready |
+
+The successful Docker build and local HTTP 200 response confirm that the application can be built into a container and served through the configured port.
+
+### 4. Stop the application
+
 ```bash
 docker compose down
 ```
 
+### Optional: Configure API Keys
+
+Gemini and Groq keys are optional for starting the application. To enable their respective AI features, create a local `.env` file using the example:
+
+```bash
+cp .env.example .env
+```
+
+Add your actual keys to the local file:
+
+```env
+GEMINI_API_KEY=your_actual_gemini_api_key
+GROQ_API_KEY=your_actual_groq_api_key
+```
+
+Restart the application:
+
+```bash
+docker compose up --build
+```
+
+Never commit `.env` or `.env.local` files containing real credentials.
+
+If an API key is missing, the relevant API route returns a clear configuration error instead of generating a fake AI result.
+
 ---
 
-## Getting Started (Local Node.js Development)
+## Getting Started Without Docker
+
+For local development, Node.js 20 or later is recommended.
 
 ### 1. Clone the repository
+
 ```bash
 git clone https://github.com/manohhar2006-bit/carecompanion.git
 cd carecompanion
 ```
 
 ### 2. Install dependencies
+
 ```bash
 npm install
 ```
 
 ### 3. Configure environment variables
+
+Copy the example file.
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.local.example .env.local
+```
+
+**macOS / Linux:**
+
 ```bash
 cp .env.local.example .env.local
 ```
-Open `.env.local` and optionally add your API keys:
-```env
-# Optional: Google Gemini API (for prescription OCR, consultation summarizer, health insights)
-GEMINI_API_KEY=your_gemini_api_key_here
 
-# Optional: Groq Speech-to-Text API (for Whisper Large v3 voice capture)
+Add your keys when you want to use the corresponding AI features:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
 GROQ_API_KEY=your_groq_api_key_here
 ```
-> Get a Gemini API key at [https://aistudio.google.com](https://aistudio.google.com)  
-> Get a Groq API key at [https://console.groq.com/keys](https://console.groq.com/keys)
 
-### 4. Run the development server
+Get API keys from:
+
+- Gemini: https://aistudio.google.com/
+- Groq: https://console.groq.com/keys
+
+### 4. Start the development server
+
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+Open:
+
+http://localhost:3000
 
 ---
 
 ## How the AI Pipeline Works
 
-When a user uploads a prescription image, the frontend sends it to `/api/parse-prescription`, which passes it to Gemini 2.5 Flash as inline image data with a JSON-schema-constrained prompt. The model returns a structured array of medicines with name, dosage, frequency, time-of-day, exact reminder time, duration, and notes — no further parsing needed.
+### 1. Prescription Processing
 
-The consultation summarizer works similarly: the browser's SpeechRecognition API transcribes the live conversation, the transcript is sent to `/api/summarize-consultation`, and Gemini returns structured JSON with diagnosis, instructions, action items, risk level, and follow-up date.
+The user uploads a prescription image through the application. The frontend sends it to `/api/parse-prescription`, which forwards the image to Gemini 2.5 Flash Vision.
 
-The health insights engine at `/api/health-insights` receives missed-dose count, on-time count, and recent symptom logs, and returns a risk level, plain-language pattern summary, and actionable recommendation.
+The model extracts available medicine details into structured data. The user can review and correct the extracted information before creating a medication schedule.
 
-All three API routes enforce `response_mime_type: application/json` so output is consumed directly by the UI without any parsing logic.
+### 2. Medication Scheduling and Voice Reminders
+
+The application stores medication schedules in its shared React Context state and persists relevant data in browser localStorage.
+
+The reminder engine checks scheduled medication times and uses browser speech synthesis to announce reminders.
+
+Patients can mark doses as Taken or Snooze using the reminder controls.
+
+### 3. Hands-Free Voice Confirmation
+
+When a reminder is announced, the application can activate microphone capture after the voice announcement finishes.
+
+The captured audio is sent to `/api/transcribe-voice` when Groq is configured. Groq Whisper returns transcribed text, which the application evaluates for a supported Taken or Snooze response.
+
+When Groq is unavailable or not configured, browser Speech Recognition can be used where supported. Manual reminder controls remain available.
+
+### 4. Consultation Summarization
+
+The browser's Speech Recognition API transcribes a doctor consultation where supported. The user can review the transcript before submitting it to `/api/summarize-consultation`.
+
+Gemini processes the transcript and returns a structured consultation summary.
+
+### 5. Health Insights
+
+The `/api/health-insights` endpoint sends available adherence information and symptom logs to Gemini. The response provides a summary of observed patterns and informational guidance.
+
+These insights are not a clinical diagnosis.
 
 ---
 
-## What's Real vs. Simulated
+## What's Real vs. Simulated?
 
-| Feature | Status | Notes |
+Transparency is important. CareCompanion AI is a working prototype, not a complete production healthcare platform.
+
+| Feature | Status | Implementation / Limitation |
 |---|---|---|
-| Prescription OCR | ✅ Real | Live Gemini 2.5 Flash vision call |
-| Voice Reminders | ✅ Real | Browser Speech Synthesis API |
-| Consultation Summarizer | ✅ Real | Live Gemini call on real transcript |
-| Health Insights | ✅ Real | Live Gemini call on adherence + symptom data |
-| Caregiver Alerts | ⚠️ Simulated | In-app only — no Twilio/SMS integration yet |
-| Data Persistence | ⚠️ Simulated | Browser localStorage — single device only |
-| Doctor Report Narrative | ⚠️ Partial | Uses real data but template-based text |
-| Multi-device Sync | ❌ Not built | Planned with Firebase/Supabase |
+| Prescription OCR | Implemented | Live Gemini Vision API integration; extracted details require user review. |
+| Voice reminders | Implemented | Browser Web Speech Synthesis API. |
+| Voice acknowledgement | Implemented | Microphone capture with Groq Whisper and browser fallback where supported; manual controls remain available. |
+| Missed-dose escalation | Implemented | Reminder attempts and in-app alerts. |
+| Caregiver alerts | Partial | In-app only; no SMS, WhatsApp, or external push notification integration. |
+| Caregiver dashboard | Implemented | Displays locally available patient and adherence information. |
+| Data persistence | Limited | Browser localStorage; data is not synchronized between devices. |
+| Consultation summarizer | Implemented | Browser speech transcription and Gemini-based structured summarization. |
+| Health insights | Implemented | Gemini-based informational analysis of available adherence and symptom data. |
+| Doctor report | Partial | Uses available patient data with template-based narrative. |
+| Multi-device synchronization | Not implemented | Planned for a future version using a backend database. |
+| Authentication and production access control | Not implemented | Not suitable for managing real patient accounts in production. |
 
 ---
 
 ## Sample Demo Data
 
-The app includes seeded demo patient profiles (Mr. Ramesh, Mrs. Kamla) and a sample consultation transcript so you can test all features immediately without needing a real prescription or microphone.
+The application includes seeded demo patient profiles:
+
+- Mr. Ramesh
+- Mrs. Kamla
+
+A sample consultation transcript is also available to demonstrate the consultation workflow without requiring a real doctor conversation.
+
+The sample records are for demonstration purposes only and are not real patient data.
+
+---
+
+## Important Limitations and Safety
+
+- CareCompanion AI is a prototype for medication organization and caregiver awareness. It is not a medical device.
+- AI-extracted prescription details must be checked by the patient or a caregiver against the original prescription before use.
+- The application does not independently verify medicine interactions, dosage safety, or treatment suitability.
+- Health insights and consultation summaries should be reviewed by a qualified healthcare professional.
+- Voice recognition accuracy depends on microphone quality, browser support, background noise, language, and available speech models.
+- Browser reminders depend on the application running in a supported browser environment. They are not a guaranteed background notification service.
+- Current data persistence is local to the browser and device. There is no secure remote patient database or cross-device synchronization.
+- When configured, prescription images, audio, or consultation and health information may be sent to Google Gemini or Groq to provide the requested AI functionality. Users should understand this data flow before entering real patient information.
 
 ---
 
 ## Future Scope
 
-- Real-time caregiver SMS / WhatsApp alerts via Twilio
-- Personalized voice reminders using family-recorded audio
-- Multi-device sync via Firebase or Supabase
-- Drug interaction and dosage safety validation against clinical data sources
-- Emergency doctor contact integration
-- Automatic medicine refill reminders
+- Remote caregiver synchronization through Firebase or Supabase.
+- Secure authentication and role-based access for patients and caregivers.
+- SMS, WhatsApp, and push notifications for missed medication alerts.
+- Personalized voice reminders using family-recorded audio.
+- Stronger prescription validation and medication safety checks using reliable clinical data sources.
+- Emergency contact and escalation workflows.
+- Automated medicine refill reminders.
+- Improved privacy, security, and production healthcare compliance.
 
 ---
 
-*Built solo as a 3rd year B.Tech CSE student at VIT Chennai for InnovateZ 2026.*
+## Project
+
+**CareCompanion AI** was built as a solo prototype for InnovateZ 2026.
+
+**Team:** Leela's Team  
+**Team Lead:** Leela Manohhar Prattipati  
+**Participation:** Solo  
+**Education:** B.Tech Computer Science and Engineering, VIT Chennai
+
+**GitHub:** https://github.com/manohhar2006-bit/carecompanion
