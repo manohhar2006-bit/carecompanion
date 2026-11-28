@@ -12,7 +12,7 @@ The goal is to reduce the effort involved in remembering medicines, recording do
 
 ## Live Demo
 
-🌐 [CareCompanion AI](https://carecompanion-ai.vercel.app)
+🌐 [CareCompanion AI](https://carecompanion-alpha.vercel.app)
 
 **GitHub Repository:**  
 https://github.com/manohhar2006-bit/carecompanion
