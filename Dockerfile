@@ -24,7 +24,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 # Build the Next.js application with standalone output enabled in next.config.ts
-RUN npm run build
+RUN npm run build -- --webpack
 
 # Stage 4: Production runtime
 FROM base AS runner

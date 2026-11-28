@@ -1,14 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-function isApiKeyConfigured(apiKey: string | undefined): boolean {
-  return Boolean(
-    apiKey &&
-    apiKey.trim() !== "" &&
-    !apiKey.includes("your_") &&
-    !apiKey.includes("placeholder") &&
-    apiKey !== "undefined"
-  );
-}
+import { isApiKeyConfigured } from "@/lib/apiKey";
 
 export async function POST(req: NextRequest) {
   try {

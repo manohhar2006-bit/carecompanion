@@ -5,7 +5,7 @@ import {
   getWhisperLanguageCode,
   AUDIO_CONSTRAINTS,
 } from "../lib/audioCapture";
-import { isApiKeyConfigured } from "../app/api/transcribe-voice/route";
+import { isApiKeyConfigured } from "../lib/apiKey";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -391,10 +391,12 @@ assert("Action executes exactly once (actionHandled guard prevents double execut
 // ==========================================
 // 10. Docker Compose Zero-Key Configuration
 // ==========================================
-const composePath = path.join(process.cwd(), "compose.yaml");
+const composePath = fs.existsSync(path.join(process.cwd(), "docker-compose.yml"))
+  ? path.join(process.cwd(), "docker-compose.yml")
+  : path.join(process.cwd(), "compose.yaml");
 const composeContent = fs.readFileSync(composePath, "utf-8");
 assert(
-  "compose.yaml includes safe GROQ_API_KEY interpolation (${GROQ_API_KEY:-})",
+  "docker-compose.yml includes safe GROQ_API_KEY interpolation (${GROQ_API_KEY:-})",
   composeContent.includes("GROQ_API_KEY=${GROQ_API_KEY:-}") || composeContent.includes("GROQ_API_KEY: ${GROQ_API_KEY:-}")
 );
 

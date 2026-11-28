@@ -1,17 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isApiKeyConfigured } from "@/lib/apiKey";
 
 export const dynamic = "force-dynamic";
-
-// Helper to determine if an API key is genuinely configured
-export function isApiKeyConfigured(apiKey: string | undefined): boolean {
-  return Boolean(
-    apiKey &&
-    apiKey.trim() !== "" &&
-    !apiKey.includes("your_") &&
-    !apiKey.includes("placeholder") &&
-    apiKey !== "undefined"
-  );
-}
 
 // Supported languages for explicit ISO-639-1 passing
 const SUPPORTED_ISO_LANGUAGES = new Set([

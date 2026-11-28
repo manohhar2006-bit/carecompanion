@@ -58,44 +58,46 @@ All routes run server-side so neither `GROQ_API_KEY` nor `GEMINI_API_KEY` is eve
 
 ## Run with Docker Compose
 
-The fastest way to run CareCompanion AI is with Docker Compose. **No API key or `.env` file is required to start and test the application.**
+The easiest, one-command way to run CareCompanion AI is with Docker Compose. **No API key or `.env` file is required to start and test the application.**
 
 ### Prerequisites
 - Docker Engine / Docker Desktop (v20.10+ recommended)
-- Docker Compose v2+ (included with modern Docker Desktop and Docker Engine)
+- Docker Compose v2+ (uses `docker-compose.yml`)
 
-### 1. Launch with Zero-Key Startup
+### 1. Launch with One-Command Startup
 Run the following command from the project root directory:
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-*(On the first run, Docker will automatically build the lightweight multi-stage production image using Node.js 20 Alpine and Next.js standalone output.)*
+Docker will build the multi-stage production image using Node.js 20 Alpine and Next.js standalone output, then launch the container exposing port 3000.
 
 ### 2. Access the Application
-Open your browser and navigate to:
+Once the container starts, open your browser and navigate to:
 
 👉 **[http://localhost:3000](http://localhost:3000)**
 
 ### Zero-Key Startup Guarantee
-CareCompanion AI is engineered to start cleanly out of the box **with zero credentials**:
-- **Fully Functional Without Keys**: Interactive dashboard, patient profiles (Mr. Ramesh, Mrs. Kamla), medicine scheduling, active reminders, browser speech synthesis (Web Speech TTS in 9 languages), snooze/taken workflows, caregiver adherence tracking, symptom diaries, and pre-visit doctor reports.
-- **Graceful Degradation for AI Features**: When `GEMINI_API_KEY` or `GROQ_API_KEY` is not provided, the application never crashes. Missing keys return clean HTTP 503 status codes (`GEMINI_API_KEY_MISSING` and `GROQ_API_KEY_MISSING`). The reminder popup falls back cleanly to browser SpeechRecognition where available, and all touch buttons remain 100% operational. No fake AI transcripts are generated.
+CareCompanion AI starts cleanly out of the box **without any `.env` file or API keys**:
+- **Fully Functional Without Keys**: Interactive dashboard, patient profiles (Mr. Ramesh, Mrs. Kamla), manual medicine scheduling and editing, active reminders, browser speech synthesis (Web Speech TTS in 9 languages), snooze/taken workflows, caregiver adherence tracking, symptom diaries, and pre-visit doctor reports.
+- **Graceful Degradation for AI Features**: When `GEMINI_API_KEY` or `GROQ_API_KEY` is not provided, the application never crashes. Missing keys return clean HTTP 503 status codes (`GEMINI_API_KEY_MISSING` and `GROQ_API_KEY_MISSING`) with explicit user-facing guidance. The reminder popup falls back cleanly to browser SpeechRecognition where available, and all touch buttons remain 100% operational. No fake AI transcripts or synthetic hallucinations are generated.
 
-### (Optional) Enabling Live Gemini AI & Groq Whisper Voice Features
-If you wish to test live AI prescription parsing, consultation summarization, health insights, or Groq Whisper speech-to-text:
+### (Optional) Configuring API Keys
+API keys are completely optional for startup and can be added later whenever you wish to enable live AI features (prescription OCR, consultation summarizer, health insights, or Groq Whisper speech-to-text):
 
-**Option A — Inline Environment Variables:**
-```bash
-GEMINI_API_KEY=your_gemini_key GROQ_API_KEY=your_groq_key docker compose up
-```
-
-**Option B — Using an Environment File:**
+Create a local `.env` file based on `.env.example`:
 ```bash
 cp .env.example .env
-# Edit .env and configure your GEMINI_API_KEY and/or GROQ_API_KEY
-docker compose up
+```
+Edit `.env` with your real keys:
+```env
+GEMINI_API_KEY=your_actual_gemini_api_key
+GROQ_API_KEY=your_actual_groq_api_key
+```
+Then start the container:
+```bash
+docker compose up --build
 ```
 
 To stop the container:
@@ -105,12 +107,12 @@ docker compose down
 
 ---
 
-## Getting Started
+## Getting Started (Local Node.js Development)
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/manohhar2006-bit/carecompanion-AI.git
-cd carecompanion-AI
+git clone https://github.com/manohhar2006-bit/carecompanion.git
+cd carecompanion
 ```
 
 ### 2. Install dependencies
